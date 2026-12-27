@@ -46,6 +46,42 @@ resource "aws_iam_role_policy" "kubernetes_join_parameter" {
   })
 }
 
+resource "aws_iam_role_policy" "kubernetes_s3_ecr_read" {
+  name = "kubernetes-s3-ecr-read"
+  role = aws_iam_role.kubernetes_node.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket"]
+        Resource = "arn:aws:s3:::housing-intelligence-k8s-manifests"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["s3:GetObject"]
+        Resource = "arn:aws:s3:::housing-intelligence-k8s-manifests/*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["ecr:GetAuthorizationToken"]
+        Resource = "*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:GetDownloadUrlForLayer"
+        ]
+        Resource = "arn:aws:ecr:${var.aws_region}:${data.aws_caller_identity.current.account_id}:repository/*"
+      }
+    ]
+  })
+}
+
 resource "aws_iam_instance_profile" "kubernetes-node-profile" {
   name = "kubernetes-node-profile"
   role = aws_iam_role.kubernetes_node.name
