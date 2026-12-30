@@ -1,5 +1,5 @@
-variable databricks_external_id {
-  type        = string
+variable "databricks_external_id" {
+  type = string
 }
 
 resource "aws_iam_role_policy" "databricks_s3" {
@@ -13,6 +13,8 @@ resource "aws_iam_role_policy" "databricks_s3" {
         Effect = "Allow"
         Action = [
           "s3:ListBucket",
+          "s3:GetBucketLocation",
+          "s3:ListBucketMultipartUploads",
           "s3:GetBucketNotification",
           "s3:PutBucketNotification"
         ]
@@ -23,12 +25,19 @@ resource "aws_iam_role_policy" "databricks_s3" {
         Action = [
           "s3:GetObject",
           "s3:PutObject",
-          "s3:DeleteObject"
+          "s3:DeleteObject",
+          "s3:ListMultipartUploadParts",
+          "s3:AbortMultipartUpload"
         ]
         Resource = [
           "arn:aws:s3:::housing-intelligence-data1/raw_data/*",
           "arn:aws:s3:::housing-intelligence-data1/processed_data/*"
         ]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["sts:AssumeRole"]
+        Resource = aws_iam_role.databricks_data.arn
       },
       {
         Sid    = "ManagedFileEventsSetup"
@@ -107,7 +116,7 @@ resource "aws_iam_role" "databricks_data" {
       {
         Effect = "Allow"
         Principal = {
-          "AWS": [
+          "AWS" : [
             "arn:aws:iam::414351767826:role/unity-catalog-prod-UCMasterRole-14S5ZJVKOTYTL",
             "arn:aws:iam::666386405697:role/databricks-housing-s3-role"
           ]
