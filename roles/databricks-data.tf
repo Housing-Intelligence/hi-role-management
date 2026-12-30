@@ -16,7 +16,7 @@ resource "aws_iam_role_policy" "databricks_s3" {
           "s3:GetBucketNotification",
           "s3:PutBucketNotification"
         ]
-        Resource = "arn:aws:s3:::housing-intelligence-data"
+        Resource = "arn:aws:s3:::housing-intelligence-data1"
       },
       {
         Effect = "Allow"
@@ -26,8 +26,8 @@ resource "aws_iam_role_policy" "databricks_s3" {
           "s3:DeleteObject"
         ]
         Resource = [
-          "arn:aws:s3:::housing-intelligence-data/raw_data/*",
-          "arn:aws:s3:::housing-intelligence-data/processed_data/*"
+          "arn:aws:s3:::housing-intelligence-data1/raw_data/*",
+          "arn:aws:s3:::housing-intelligence-data1/processed_data/*"
         ]
       },
       {
